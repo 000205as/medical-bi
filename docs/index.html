@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>医疗器械耗材销售运营管理平台 · MedicalBI</title>
+  <meta name="description" content="面向终端医院的医疗器械耗材销售运营管理平台（Power BI 实时交互版）：覆盖整体运营、销售业绩、客户管理、产品分析与全国 30 省医保物价准入热力地图，支持 MTD/YTD、CNY/USD、K/M 与跨页钻取。" />
+
+  <!-- Open Graph / Social Share Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="医疗器械耗材销售运营管理平台 · MedicalBI" />
+  <meta property="og:description" content="16 页全交互 Power BI 经营决策中枢 · 覆盖 1,708 家终端医院、36 款核心耗材与全国 30 省医保准入视图。" />
+  <meta property="og:url" content="https://000205as.github.io/medical-bi/" />
+  <meta property="og:image" content="https://000205as.github.io/medical-bi/preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Inline Ceramic-Teal Precision Favicon (Zero external requests) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23081A22'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%230F6E7A' stroke-width='2.5'/%3E%3Cpath d='M12 34h10l5-14 8 28 6-18 4 4h7' fill='none' stroke='%234FD1C5' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='52' cy='34' r='3.5' fill='%234FD1C5'/%3E%3C/svg%3E" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — Plan A · Swiss Medical Precision (青瓷松石 × 深海钛灰)
+       Strict 3-color palette: Primary Ceramic-Teal, Secondary Sage, Accent Coral
+       ========================================================================= */
+    :root {
+      /* Typography */
+      --font-sans: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Code", "JetBrains Mono", "SF Mono", Consolas, ui-monospace, monospace;
+
+      /* Spacing Scale (4px base) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+      --space-8: 64px;
+
+      /* Geometry & Motion */
+      --radius-s: 8px;
+      --radius-m: 14px;
+      --radius-l: 20px;
+      --radius-pill: 999px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-fast: 0.2s;
+      --dur-mid: 0.45s;
+      --dur-slow: 0.75s;
+
+      /* Stage Metrics */
+      --topbar-h: 48px;
+      --stage-pad: 12px;
+      --pbi-bar: 65px; /* Exact Power BI zoom bar + bottom nav bar height */
+
+      /* Brand & Semantic Palette (3 disciplined colors + neutrals) */
+      --c-primary: #0F6E7A;       /* Ceramic-Teal Primary */
+      --c-accent: #4FD1C5;        /* Ceramic-Mint Luminous Highlight */
+      --c-secondary: #2A9D8F;     /* Swiss Medical Sage (On-target / Positive) */
+      --c-alert: #D15B63;         /* Muted Terracotta (Risk / Alert) */
+      --c-sand: #D49A3A;          /* Warm Sandstone (Highlight micro-accent) */
+
+      /* Default Theme: Deep Oceanic Cinema Stage (seamlessly matches Power BI Homepage) */
+      --c-bg: #040D12;
+      --c-bg-deep: #02080C;
+      --c-surface: #0B1B23;
+      --c-surface-2: #102631;
+      --c-surface-glass: rgb(7 19 26 / 0.86);
+      --c-text: #EAF4F5;
+      --c-text-2: #B9CED4;
+      --c-muted: #86A3AD;         /* ≥ 6.2:1 contrast on #040D12 / #0B1B23 */
+      --c-line: rgb(79 209 197 / 0.16);
+      --c-line-strong: rgb(79 209 197 / 0.36);
+      --c-btn-bg: rgb(16 38 49 / 0.75);
+      --c-btn-hover: rgb(15 110 122 / 0.32);
+      --c-frame-bg: #030A0E;
+      --c-backdrop: rgb(2 8 12 / 0.74);
+
+      /* Derived Tokens */
+      --glow-accent: color-mix(in srgb, var(--c-accent) 26%, transparent);
+      --glow-primary: color-mix(in srgb, var(--c-primary) 34%, transparent);
+      --card-grad: linear-gradient(162deg, var(--c-surface-2), var(--c-surface) 72%);
+      --title-grad: linear-gradient(100deg, var(--c-text) 0%, var(--c-accent) 62%, var(--c-secondary) 100%);
+      --shadow-stage: 0 22px 60px rgb(0 0 0 / 0.56), 0 0 0 1px var(--c-line);
+      --shadow-card: 0 12px 32px rgb(0 0 0 / 0.32);
+      --shadow-dialog: 0 28px 72px rgb(0 0 0 / 0.62);
+    }
+
+    /* Light Porcelain Mist Theme (matches Power BI Interior analytical pages) */
+    html[data-theme="light"] {
+      --c-bg: #EEF3F6;
+      --c-bg-deep: #E4ECF0;
+      --c-surface: #FFFFFF;
+      --c-surface-2: #F7FAFB;
+      --c-surface-glass: rgb(255 255 255 / 0.90);
+      --c-text: #10242E;
+      --c-text-2: #2D4653;
+      --c-muted: #4A6370;         /* ≥ 6.1:1 contrast on #FFFFFF / #EEF3F6 */
+      --c-accent: #0F6E7A;        /* Deeper teal for crisp contrast on light surfaces */
+      --c-line: #D2DCE1;
+      --c-line-strong: #8ABAC1;
+      --c-btn-bg: #F3F7F9;
+      --c-btn-hover: #E2F0F2;
+      --c-frame-bg: #07141B;
+      --c-backdrop: rgb(16 36 46 / 0.52);
+
+      --glow-accent: color-mix(in srgb, var(--c-primary) 16%, transparent);
+      --glow-primary: color-mix(in srgb, var(--c-primary) 20%, transparent);
+      --card-grad: linear-gradient(165deg, var(--c-surface), var(--c-surface-2) 85%);
+      --title-grad: linear-gradient(100deg, var(--c-text) 0%, var(--c-primary) 64%, var(--c-secondary) 100%);
+      --shadow-stage: 0 18px 46px rgb(16 36 46 / 0.14), 0 0 0 1px var(--c-line);
+      --shadow-card: 0 8px 24px rgb(16 36 46 / 0.06);
+      --shadow-dialog: 0 24px 64px rgb(16 36 46 / 0.24);
+    }
+
+    /* =========================================================================
+       2. BASE RESET, SCROLL-STATE & ATMOSPHERIC LAYER
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    /* SVG elements do not inherit HTML [hidden] UA styles; enforce globally */
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--topbar-h) + var(--space-4));
+      container-type: scroll-state;
+      background-color: var(--c-bg);
+      color: var(--c-text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--c-bg);
+      color: var(--c-text);
+      line-height: 1.6;
+      position: relative;
+      transition: background-color var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out);
+    }
+
+    /* Atmospheric Dual-Radial Oceanic Glow Layer (z-index 0, pointer-events none) */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient-layer::before {
+      content: "";
+      position: absolute;
+      inset: -12%;
+      background:
+        radial-gradient(920px 440px at 82% -6%, color-mix(in srgb, var(--c-primary) 26%, transparent), transparent 62%),
+        radial-gradient(760px 420px at 12% 106%, color-mix(in srgb, var(--c-secondary) 18%, transparent), transparent 58%),
+        radial-gradient(540px 260px at 50% 48%, color-mix(in srgb, var(--c-accent) 9%, transparent), transparent 64%);
+      will-change: transform;
+    }
+
+    /* Precision Micro-Grid Texture (low contrast, masked radially) */
+    .ambient-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--c-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--c-line) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 88% 58% at 50% 8%, #000 18%, transparent 76%);
+      opacity: 0.38;
+    }
+
+    /* Opt in to ambient motion only when user prefers motion AND has not paused it */
+    @media (prefers-reduced-motion: no-preference) {
+      html:not([data-motion="paused"]) .ambient-layer::before {
+        animation: aura-drift 18s ease-in-out infinite alternate;
+      }
+      html:not([data-motion="paused"]) .brand-dot {
+        animation: pulse-dot 2.8s ease-in-out infinite;
+      }
+      html:not([data-motion="paused"]) .loader-ring {
+        animation: spin-ring 1.15s linear infinite;
+      }
+      html:not([data-motion="paused"]) .loader-bar-fill {
+        animation: shimmer-bar 1.8s var(--ease-out) infinite;
+      }
+    }
+
+    @keyframes aura-drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to   { transform: translate3d(-24px, 14px, 0) scale(1.03); }
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-accent) 55%, transparent); opacity: 1; }
+      50%      { box-shadow: 0 0 0 7px color-mix(in srgb, var(--c-accent) 0%, transparent); opacity: 0.82; }
+    }
+
+    @keyframes spin-ring {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes shimmer-bar {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+
+    /* Accessible Focus Ring */
+    :focus-visible {
+      outline: 2px solid var(--c-accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: fixed;
+      inset-block-start: -100px;
+      inset-inline-start: var(--space-3);
+      z-index: 100;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-s);
+      background: var(--c-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      inset-block-start: var(--space-2);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =========================================================================
+       3. COMPACT SINGLE-ROW TOP BAR (48px < 6% of 900px viewport)
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: var(--topbar-h);
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding-inline: var(--space-4);
+      background: var(--c-surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--c-line);
+      transition: transform 0.28s var(--ease-out), background-color var(--dur-mid) var(--ease-out), border-color var(--dur-mid) var(--ease-out);
+    }
+
+    /* Scroll-state container query: hide compact header when scrolling down into companion notes, reveal instantly on scroll up */
+    @container scroll-state((scrolled: bottom) and (scrollable: top)) {
+      .top-bar {
+        transform: translateY(-100%);
+      }
+    }
+    /* JS fallback for browsers without scroll-state queries */
+    .top-bar.is-hidden:not(:focus-within) {
+      transform: translateY(-100%);
+    }
+    .top-bar:focus-within {
+      transform: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--c-accent);
+    }
+
+    .brand-mark {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--c-accent);
+      flex: none;
+    }
+
+    .brand-sep {
+      color: var(--c-line-strong);
+      flex: none;
+      user-select: none;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--c-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--c-line);
+      background: color-mix(in srgb, var(--c-primary) 16%, transparent);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--c-text-2);
+      flex: none;
+      white-space: nowrap;
+    }
+
+    .bar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex: none;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding-inline: 11px;
+      border-radius: var(--radius-s);
+      border: 1px solid var(--c-line);
+      background: var(--c-btn-bg);
+      color: var(--c-text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      transition:
+        background-color var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out),
+        color var(--dur-fast) var(--ease-out),
+        box-shadow var(--dur-fast) var(--ease-out),
+        transform var(--dur-fast) var(--ease-out);
+    }
+
+    .btn:hover {
+      background: var(--c-btn-hover);
+      border-color: var(--c-line-strong);
+      box-shadow: 0 0 18px var(--glow-accent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+      .btn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(115deg, transparent 28%, rgb(255 255 255 / 0.14) 50%, transparent 72%);
+        transform: translateX(-135%);
+        transition: transform 0.55s var(--ease-out);
+        pointer-events: none;
+      }
+      .btn:hover::after {
+        transform: translateX(135%);
+      }
+    }
+
+    .btn-primary {
+      background: var(--c-primary);
+      border-color: color-mix(in srgb, var(--c-accent) 42%, var(--c-primary));
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--c-primary) 86%, var(--c-accent));
+      border-color: var(--c-accent);
+      color: #FFFFFF;
+    }
+
+    .btn-icon {
+      width: 32px;
+      padding-inline: 0;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex: none;
+    }
+
+    /* =========================================================================
+       4. HERO LIVE POWER BI STAGE (Precision 16:9 + 37px PBI Bar, Zero CLS)
+       ========================================================================= */
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .stage-section {
+      min-height: calc(100dvh - var(--topbar-h));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--stage-pad);
+      gap: var(--space-3);
+    }
+
+    .stage-shell {
+      position: relative;
+      /* Exact Power BI 16:9 canvas + 37px bottom navigation bar formula:
+         fills viewport cleanly without vertical scroll or ugly letterboxing */
+      --avail-w: calc(100vw - var(--stage-pad) * 2);
+      --avail-h: calc(100dvh - var(--topbar-h) - var(--stage-pad) * 2);
+      --stage-w: min(var(--avail-w), calc((var(--avail-h) - var(--pbi-bar)) * 16 / 9));
+      width: var(--stage-w);
+      height: calc(var(--stage-w) * 9 / 16 + var(--pbi-bar));
+      max-width: 100%;
+      border-radius: var(--radius-m);
+      background: var(--c-frame-bg);
+      box-shadow: var(--shadow-stage);
+      overflow: hidden;
+      isolation: isolate;
+      transition: box-shadow var(--dur-mid) var(--ease-out);
+    }
+
+    /* Fullscreen Mode: Pure Edge-to-Edge Cinema Canvas */
+    .stage-shell:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .pbi-iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: var(--c-frame-bg);
+    }
+
+    /* Ceramic-Teal Shimmer Loader (fades out cleanly once Power BI finishes mounting) */
+    .stage-loader {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-4);
+      padding: var(--space-5);
+      text-align: center;
+      background:
+        radial-gradient(640px 320px at 50% 48%, rgb(15 110 122 / 0.28), transparent 68%),
+        #051117;
+      color: #EAF4F5;
+      transition: opacity 0.55s var(--ease-out), visibility 0.55s var(--ease-out);
+    }
+
+    .stage-loader.is-ready {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid rgb(79 209 197 / 0.2);
+      border-top-color: #4FD1C5;
+    }
+
+    .loader-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .loader-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: #9BC0C9;
+      font-family: var(--font-mono);
+    }
+
+    .loader-bar {
+      width: min(240px, 72%);
+      height: 3px;
+      border-radius: var(--radius-pill);
+      background: rgb(79 209 197 / 0.16);
+      overflow: hidden;
+    }
+
+    .loader-bar-fill {
+      width: 42%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, transparent, #4FD1C5, transparent);
+    }
+
+    /* Subtle Mobile Portrait Tip (only displayed on narrow portrait phones) */
+    .mobile-tip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      width: 100%;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-s);
+      border: 1px solid var(--c-line);
+      background: var(--card-grad);
+      font-size: 12px;
+      color: var(--c-text-2);
+    }
+
+    /* =========================================================================
+       5. BELOW-THE-FOLD EXECUTIVE COMPANION (Editorial Rhythm & KPI Cards)
+       ========================================================================= */
+    .companion {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-7) var(--space-5) var(--space-8);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-7);
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-4);
+      border-bottom: 1px solid var(--c-line);
+      padding-bottom: var(--space-4);
+    }
+
+    .eyebrow {
+      margin: 0 0 var(--space-1);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--c-accent);
+    }
+
+    .sec-title {
+      margin: 0;
+      font-size: clamp(22px, 2.8vw, 30px);
+      font-weight: 800;
+      line-height: 1.2;
+      background: var(--title-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .sec-desc {
+      margin: var(--space-2) 0 0;
+      max-width: 66ch;
+      font-size: 14px;
+      color: var(--c-muted);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--c-line);
+      background: var(--c-surface);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--c-text-2);
+    }
+
+    /* KPI Strip (4-col desktop, 2-col tablet, 1-col narrow mobile) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .kpi-card {
+      position: relative;
+      padding: var(--space-5);
+      border-radius: var(--radius-m);
+      border: 1px solid var(--c-line);
+      background: var(--card-grad);
+      box-shadow: var(--shadow-card);
+      transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+    }
+
+    .kpi-card:hover {
+      border-color: var(--c-line-strong);
+      box-shadow: 0 14px 36px var(--glow-accent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .kpi-card:hover {
+        transform: translateY(-3px);
+      }
+    }
+
+    .kpi-label {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--c-muted);
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      margin: var(--space-2) 0 var(--space-1);
+      font-family: var(--font-mono);
+      font-size: clamp(24px, 2.6vw, 32px);
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      background: var(--title-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .kpi-meta {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--c-text-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag-ok {
+      color: var(--c-secondary);
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .tag-warn {
+      color: var(--c-alert);
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    /* Alternating 2-Column Editorial Grid (Wide Modules + Narrow Interactive Tips) */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-5);
+      align-items: start;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .module-card {
+      padding: var(--space-5);
+      border-radius: var(--radius-m);
+      border: 1px solid var(--c-line);
+      background: var(--card-grad);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+    }
+
+    .module-card:hover {
+      border-color: var(--c-line-strong);
+      box-shadow: 0 10px 28px var(--glow-accent);
+    }
+
+    .module-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--c-accent);
+      letter-spacing: 0.08em;
+    }
+
+    .module-card h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--c-text);
+    }
+
+    .module-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--c-muted);
+      line-height: 1.65;
+    }
+
+    .guide-aside {
+      padding: var(--space-5);
+      border-radius: var(--radius-m);
+      border: 1px solid var(--c-line);
+      background: var(--card-grad);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .guide-aside h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--c-text);
+    }
+
+    .tip-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .tip-list li {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: var(--space-2);
+      font-size: 13.5px;
+      color: var(--c-text-2);
+      align-items: start;
+    }
+
+    .tip-idx {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--c-accent);
+      background: color-mix(in srgb, var(--c-primary) 20%, transparent);
+      border: 1px solid var(--c-line);
+    }
+
+    /* Native Collapsible Architecture Disclosure (<details>) */
+    .spec-details {
+      border-radius: var(--radius-m);
+      border: 1px solid var(--c-line);
+      background: var(--card-grad);
+      overflow: hidden;
+    }
+
+    .spec-details summary {
+      padding: var(--space-4) var(--space-5);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--c-text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .spec-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .spec-details summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: var(--c-accent);
+    }
+
+    .spec-details[open] summary::after {
+      content: "−";
+    }
+
+    .spec-body {
+      padding: 0 var(--space-5) var(--space-5);
+      border-top: 1px solid var(--c-line);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+      padding-top: var(--space-4);
+      font-size: 13px;
+      color: var(--c-text-2);
+    }
+
+    .spec-body strong {
+      display: block;
+      color: var(--c-text);
+      margin-bottom: var(--space-1);
+      font-size: 13.5px;
+    }
+
+    /* Entrance Reveal (Opt-in only when motion is allowed; always ends visible) */
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        opacity: 0;
+        transform: translateY(16px);
+        transition: opacity var(--dur-slow) var(--ease-out) var(--d, 0s), transform var(--dur-slow) var(--ease-out) var(--d, 0s);
+      }
+      .reveal.is-visible {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* =========================================================================
+       6. FOOTER & POLITE COPY TOAST
+       ========================================================================= */
+    .site-footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--c-line);
+      padding: var(--space-5);
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--c-muted);
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--c-accent);
+      text-decoration: none;
+    }
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    .toast {
+      position: fixed;
+      inset-block-start: calc(var(--topbar-h) + var(--space-3));
+      inset-inline-start: 50%;
+      z-index: 60;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--c-line-strong);
+      background: var(--c-surface-2);
+      color: var(--c-text);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: var(--shadow-card);
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -8px);
+      transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), visibility var(--dur-fast);
+    }
+
+    .toast.is-shown {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+    /* =========================================================================
+       7. NATIVE MODAL <dialog> (Modern Web Guidance: no role="dialog"/aria-modal)
+       ========================================================================= */
+    dialog.guide-modal {
+      width: min(560px, calc(100vw - 24px));
+      max-height: calc(100dvh - 32px);
+      padding: 0;
+      border: 1px solid var(--c-line-strong);
+      border-radius: var(--radius-l);
+      background: var(--c-surface);
+      color: var(--c-text);
+      box-shadow: var(--shadow-dialog);
+      overflow: auto;
+    }
+
+    /* MANDATORY: prevent underlying page scroll while modal is open */
+    dialog.guide-modal:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.guide-modal::backdrop {
+      background: var(--c-backdrop);
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--c-line);
+    }
+
+    .modal-head h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--c-text);
+    }
+
+    .modal-body {
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      font-size: 13.5px;
+      color: var(--c-text-2);
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .modal-item {
+      padding: var(--space-3);
+      border-radius: var(--radius-s);
+      border: 1px solid var(--c-line);
+      background: var(--c-surface-2);
+    }
+
+    .modal-item strong {
+      display: block;
+      color: var(--c-accent);
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .modal-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      border-top: 1px solid var(--c-line);
+      background: var(--c-surface-2);
+    }
+
+    .modal-link {
+      color: var(--c-accent);
+      font-size: 12.5px;
+      text-decoration: none;
+    }
+    .modal-link:hover {
+      text-decoration: underline;
+    }
+
+    /* =========================================================================
+       8. RESPONSIVE BREAKPOINTS (1440 / 768 / 320 — Zero Horizontal Overflow)
+       ========================================================================= */
+    @media (max-width: 1024px) {
+      .brand-badge {
+        display: none;
+      }
+      .stage-section {
+        min-height: auto;
+        justify-content: flex-start;
+        padding-block: var(--space-4) var(--space-3);
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-layout {
+        grid-template-columns: 1fr;
+      }
+      .spec-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --stage-pad: 8px;
+        --pbi-bar: 68px;
+      }
+      .top-bar {
+        padding-inline: var(--space-3);
+        gap: var(--space-2);
+      }
+      .brand-mark {
+        font-size: 12.5px;
+      }
+      .brand-sep,
+      .brand-title,
+      .btn-label-sm-hide {
+        display: none;
+      }
+      .bar-actions {
+        gap: 6px;
+      }
+      .btn {
+        height: 30px;
+        padding-inline: 7px;
+      }
+      .btn-icon {
+        width: 30px;
+        padding-inline: 0;
+      }
+      .stage-section {
+        min-height: auto;
+        justify-content: flex-start;
+        padding-block: var(--space-3);
+      }
+      .stage-shell {
+        width: 100%;
+        height: calc((100vw - var(--stage-pad) * 2) * 9 / 16 + var(--pbi-bar));
+      }
+      .mobile-tip {
+        display: flex;
+      }
+      .companion {
+        padding: var(--space-5) var(--space-3) var(--space-7);
+        gap: var(--space-5);
+      }
+      .kpi-grid,
+      .module-grid,
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+      .footer-inner {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#report-stage">跳至实时报表画布</a>
+
+  <!-- Subtle Atmospheric Backdrop Layer -->
+  <div class="ambient-layer" aria-hidden="true"></div>
+
+  <!-- Compact Single-Row Executive Header (< 6% viewport height) -->
+  <header class="top-bar" id="top-bar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-mark">MedicalBI</span>
+      <span class="brand-sep" aria-hidden="true">|</span>
+      <h1 class="brand-title">医疗器械耗材销售运营管理平台</h1>
+      <span class="brand-badge">Plan A · 青瓷松石</span>
+    </div>
+
+    <div class="bar-actions">
+      <button
+        type="button"
+        class="btn btn-icon"
+        id="motion-toggle"
+        aria-label="暂停背景微动效"
+        title="暂停/播放背景微动效"
+      >
+        <svg id="icon-motion-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+          <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+        </svg>
+        <svg id="icon-motion-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+          <polygon points="7 5 19 12 7 19 7 5"></polygon>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-icon"
+        id="theme-toggle"
+        aria-label="切换浅瓷或深海舞台背景"
+        title="切换深海/浅瓷舞台背景"
+      >
+        <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="btn"
+        id="guide-btn"
+        command="show-modal"
+        commandfor="guide-dialog"
+        aria-label="查看报表交互指南"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 16v-4M12 8h.01"></path>
+        </svg>
+        <span class="btn-label-sm-hide">导览</span>
+      </button>
+
+      <button
+        type="button"
+        class="btn"
+        id="copy-btn"
+        aria-label="复制当前分享链接"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+        </svg>
+        <span class="btn-label-sm-hide">复制链接</span>
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        id="fullscreen-btn"
+        aria-label="全屏演示报表"
+        title="全屏演示（快捷键 F）"
+      >
+        <svg id="icon-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"></path>
+        </svg>
+        <svg id="icon-fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"></path>
+        </svg>
+        <span class="btn-label-sm-hide" id="fs-label">全屏</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Primary Content-First Full-Viewport Live Power BI Stage -->
+    <section class="stage-section" id="report-stage" aria-label="Power BI 实时交互报表画布">
+      <div class="stage-shell" id="stage-shell">
+        <div class="stage-loader" id="stage-loader" aria-live="polite">
+          <div class="loader-ring" aria-hidden="true"></div>
+          <p class="loader-title">医疗器械耗材销售运营管理平台</p>
+          <p class="loader-sub">正在连接 Power BI 云端引擎 · 加载 16 页全交互模型…</p>
+          <div class="loader-bar" aria-hidden="true">
+            <div class="loader-bar-fill"></div>
+          </div>
+        </div>
+
+        <iframe
+          id="pbi-iframe"
+          class="pbi-iframe"
+          title="MedicalBI — 医疗器械耗材销售运营管理平台"
+          width="1280"
+          height="757"
+          src="https://app.powerbi.com/view?r=eyJrIjoiY2Q3MDIxYmQtODc4NS00OGQ1LTgwZWQtYTY0MjE2ZGVhM2ZlIiwidCI6IjI2Y2NmYmI0LTc4MTYtNGY0My1hMjM2LWI2ZmZmYjg0Y2ZjMSIsImMiOjEwfQ%3D%3D"
+          allowfullscreen="true"
+          loading="eager"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+
+      <div class="mobile-tip" role="note">
+        <span>移动端建议横屏浏览或点击右上角「全屏」，获得 16:9 完整交互视野。</span>
+      </div>
+    </section>
+
+    <!-- Below-the-Fold Editorial Companion (Quiet Context, KPI Overview & Navigation Guide) -->
+    <div class="companion">
+      <section aria-labelledby="sec-overview-title">
+        <div class="sec-head reveal" style="--d: 0s">
+          <div>
+            <p class="eyebrow">01 · EXECUTIVE SNAPSHOT</p>
+            <h2 class="sec-title" id="sec-overview-title">经营中枢核心覆盖口径</h2>
+            <p class="sec-desc">默认展示 2022 年 6 月（CNY · 千元 K）全国经营实况，所有图表、口径切换与跨页钻取均由上方 Power BI 云端模型实时驱动。</p>
+          </div>
+          <div class="chip-row">
+            <span class="chip">周期 2020.01 – 2022.06</span>
+            <span class="chip">4 大区 · 30 省</span>
+            <span class="chip">67 项 DAX 指标校准</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-top: var(--space-5);">
+          <article class="kpi-card reveal" style="--d: 0.05s">
+            <p class="kpi-label">当月销售额（MTD · 2022.06）</p>
+            <p class="kpi-value">¥83,783K</p>
+            <p class="kpi-meta">
+              <span class="tag-ok">同比 +14.2%</span>
+              <span>· 达成率 99.1%</span>
+            </p>
+          </article>
+
+          <article class="kpi-card reveal" style="--d: 0.10s">
+            <p class="kpi-label">本年累计销售额（YTD）</p>
+            <p class="kpi-value">¥472,952K</p>
+            <p class="kpi-meta">
+              <span class="tag-ok">达成率 100.0%</span>
+              <span>· 同比 +29.2%</span>
+            </p>
+          </article>
+
+          <article class="kpi-card reveal" style="--d: 0.15s">
+            <p class="kpi-label">近 12 月活跃终端医院</p>
+            <p class="kpi-value">1,647 家</p>
+            <p class="kpi-meta">
+              <span class="tag-warn">连续下降 217 家</span>
+              <span>· 6月无销 89 家</span>
+            </p>
+          </article>
+
+          <article class="kpi-card reveal" style="--d: 0.20s">
+            <p class="kpi-label">核心耗材与医保准入</p>
+            <p class="kpi-value">36 SKU</p>
+            <p class="kpi-meta">
+              <span class="tag-ok">30 覆盖省热力地图</span>
+              <span>· 148,834 条实绩</span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="sec-modules-title">
+        <div class="sec-head reveal" style="--d: 0s">
+          <div>
+            <p class="eyebrow">02 · ANALYTICAL ARCHITECTURE</p>
+            <h2 class="sec-title" id="sec-modules-title">四大业务模块与交互指南</h2>
+            <p class="sec-desc">点击首页四个主入口，或通过报表左侧沉潜灰青导航栏自由穿梭全部 16 个分析与工具提示视图。</p>
+          </div>
+        </div>
+
+        <div class="split-layout" style="margin-top: var(--space-5);">
+          <div class="module-grid">
+            <article class="module-card reveal" style="--d: 0.05s">
+              <span class="module-num">MODULE 01</span>
+              <h3>整体运营 · Overall Operation</h3>
+              <p>全国月度达成追踪、四大区进度条、医院等级分布、3×3 帕累托集中度（省份 / 客户 / 产品）及大区流失风险雷达，支持「柱图 / 月表」一键切换。</p>
+            </article>
+
+            <article class="module-card reveal" style="--d: 0.10s">
+              <span class="module-num">MODULE 02</span>
+              <h3>销售业绩 · Sales Performance</h3>
+              <p>销售之星三甲英雄榜、近 12 月趋势组合图、IBCS 团队/区域指标偏差子弹图，以及支持层级展开与内嵌微走势线的业绩达成明细矩阵。</p>
+            </article>
+
+            <article class="module-card reveal" style="--d: 0.15s">
+              <span class="module-num">MODULE 03</span>
+              <h3>客户管理 · Customer Management</h3>
+              <p>4×4 动态 TopN 客户增降排行榜与棒棒糖图，支持选中任意医院跨页钻取进入「单客户分析」，联动查看近 12 月走势、已售产品与历史对比散点。</p>
+            </article>
+
+            <article class="module-card reveal" style="--d: 0.20s">
+              <span class="module-num">MODULE 04</span>
+              <h3>产品分析 · Product Analysis</h3>
+              <p>产品销售排行与量价四象限分析，支持单品下钻及全国 30 省医保物价准入热力地图，直观定位未准入省市与终端放量空间。</p>
+            </article>
+          </div>
+
+          <aside class="guide-aside reveal" style="--d: 0.12s" aria-label="快捷操作提示">
+            <div>
+              <p class="eyebrow">QUICK TIPS</p>
+              <h3>高效浏览小贴士</h3>
+            </div>
+            <ol class="tip-list">
+              <li>
+                <span class="tip-idx">1</span>
+                <span><strong>报表内导航</strong>：直接点击首页四大模块文字或内页左侧边栏即可切换全部主题页。</span>
+              </li>
+              <li>
+                <span class="tip-idx">2</span>
+                <span><strong>全局多维切换</strong>：点开右上角「全局筛选器」，随时切换年份/月份、<strong>CNY / USD</strong> 汇率及 <strong>K / M</strong> 金额单位。</span>
+              </li>
+              <li>
+                <span class="tip-idx">3</span>
+                <span><strong>悬停富卡片与跨页钻取</strong>：鼠标停留在柱条、地图省份或客户行上可查看趋势浮层，选中客户/产品后可点击按钮下钻单实体视图。</span>
+              </li>
+              <li>
+                <span class="tip-idx">4</span>
+                <span><strong>沉浸全屏演示</strong>：按键盘 <kbd>F</kbd> 或点击顶栏「全屏」按钮，即可无边框全屏展示。</span>
+              </li>
+            </ol>
+          </aside>
+        </div>
+      </section>
+
+      <details class="spec-details reveal" style="--d: 0.05s">
+        <summary>技术栈与数据模型说明（点击展开）</summary>
+        <div class="spec-body">
+          <div>
+            <strong>视觉设计规范</strong>
+            <span>采用 Plan A「Swiss Medical Precision · 青瓷松石 × 雾瓷白 × 沉潜灰青」克制三色体系，正文与数据对比度均满足 WCAG AA 标准。</span>
+          </div>
+          <div>
+            <strong>可视化引擎</strong>
+            <span>基于 Power BI Service 原生 VertiPaq 引擎托管，深度融合 16 个 Deneb Vega / Vega-Lite 定制图表、IBCS 偏差子弹图与动态 SVG 指标卡片。</span>
+          </div>
+          <div>
+            <strong>脱敏数据说明</strong>
+            <span>本案例以面向终端医院直接销售医疗器械耗材的运营场景为原型，全部机构名称与财务金额均已脱敏处理，仅作商业智能交互演示。</span>
+          </div>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>MedicalBI · 医疗器械耗材销售运营管理平台（Plan A · 青瓷松石）</span>
+      <div class="footer-links">
+        <a href="#report-stage">返回报表画布 ↑</a>
+        <a
+          href="https://app.powerbi.com/view?r=eyJrIjoiY2Q3MDIxYmQtODc4NS00OGQ1LTgwZWQtYTY0MjE2ZGVhM2ZlIiwidCI6IjI2Y2NmYmI0LTc4MTYtNGY0My1hMjM2LWI2ZmZmYjg0Y2ZjMSIsImMiOjEwfQ%3D%3D"
+          target="_blank"
+          rel="noopener noreferrer"
+        >在 Power BI 新窗口打开 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- On-Demand Native Modal Guide (<dialog closedby="any"> — no role="dialog"/aria-modal) -->
+  <dialog id="guide-dialog" class="guide-modal" closedby="any" aria-labelledby="guide-title">
+    <div class="modal-head">
+      <h1 id="guide-title">报表浏览与交互导览</h1>
+      <button type="button" class="btn btn-icon" id="guide-close-x" command="close" commandfor="guide-dialog" aria-label="关闭导览窗口">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <p style="margin: 0;">本页面嵌入了托管在 Power BI 云端的原生实时交互报表，无需本地开机即可随时分享查看。</p>
+
+      <div class="modal-grid">
+        <div class="modal-item">
+          <strong>01 · 整体运营</strong>
+          <span>月度/YTD 达成、医院分布、3×3 帕累托分析与流失风险监控</span>
+        </div>
+        <div class="modal-item">
+          <strong>02 · 销售业绩</strong>
+          <span>销售三甲英雄榜、近 12 月走势、IBCS 子弹图与团队明细</span>
+        </div>
+        <div class="modal-item">
+          <strong>03 · 客户管理</strong>
+          <span>4×4 TopN 增降排行、单客户画像、已售产品与历史对比</span>
+        </div>
+        <div class="modal-item">
+          <strong>04 · 产品分析</strong>
+          <span>产品增降排行、量价四象限与全国 30 省医保物价准入地图</span>
+        </div>
+      </div>
+
+      <p style="margin: 0; color: var(--c-muted);">
+        快捷键提示：按 <kbd>F</kbd> 进入/退出全屏演示，按 <kbd>Esc</kbd> 关闭本弹窗。若网络环境首次加载较慢，请耐心等待 2–4 秒云端引擎初始化。
+      </p>
+    </div>
+
+    <div class="modal-foot">
+      <a
+        class="modal-link"
+        href="https://app.powerbi.com/view?r=eyJrIjoiY2Q3MDIxYmQtODc4NS00OGQ1LTgwZWQtYTY0MjE2ZGVhM2ZlIiwidCI6IjI2Y2NmYmI0LTc4MTYtNGY0My1hMjM2LWI2ZmZmYjg0Y2ZjMSIsImMiOjEwfQ%3D%3D"
+        target="_blank"
+        rel="noopener noreferrer"
+      >直接打开 Power BI 原始链接 ↗</a>
+      <button type="button" class="btn btn-primary" id="guide-close-ok" command="close" commandfor="guide-dialog" autofocus>知道了</button>
+    </div>
+  </dialog>
+
+  <!-- Non-blocking Live Toast Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (() => {
+      const html = document.documentElement;
+      const topBar = document.getElementById('top-bar');
+      const stageShell = document.getElementById('stage-shell');
+      const loader = document.getElementById('stage-loader');
+      const iframe = document.getElementById('pbi-iframe');
+      const themeToggle = document.getElementById('theme-toggle');
+      const iconSun = document.getElementById('icon-sun');
+      const iconMoon = document.getElementById('icon-moon');
+      const motionToggle = document.getElementById('motion-toggle');
+      const iconPause = document.getElementById('icon-motion-pause');
+      const iconPlay = document.getElementById('icon-motion-play');
+      const copyBtn = document.getElementById('copy-btn');
+      const fsBtn = document.getElementById('fullscreen-btn');
+      const fsLabel = document.getElementById('fs-label');
+      const iconFsEnter = document.getElementById('icon-fs-enter');
+      const iconFsExit = document.getElementById('icon-fs-exit');
+      const guideDialog = document.getElementById('guide-dialog');
+      const guideBtn = document.getElementById('guide-btn');
+      const guideCloseX = document.getElementById('guide-close-x');
+      const guideCloseOk = document.getElementById('guide-close-ok');
+      const toast = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('is-shown');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('is-shown'), 2400);
+      }
+
+      /* 1. Loader graceful dismissal (on iframe load + 5s safety ceiling) */
+      let loaderCleared = false;
+      function clearLoader() {
+        if (loaderCleared) return;
+        loaderCleared = true;
+        loader.classList.add('is-ready');
+      }
+      iframe.addEventListener('load', () => setTimeout(clearLoader, 450));
+      setTimeout(clearLoader, 5000);
+
+      /* 2. Theme Toggle (Deep Oceanic Stage <-> Porcelain Mist) */
+      function applyTheme(next) {
+        html.setAttribute('data-theme', next);
+        const isDark = next === 'dark';
+        iconSun.hidden = !isDark;
+        iconMoon.hidden = isDark;
+        themeToggle.setAttribute('aria-label', isDark ? '切换为浅瓷白舞台背景' : '切换为深海青舞台背景');
+        try { localStorage.setItem('medicalbi-theme', next); } catch (_) {}
+      }
+      try {
+        const savedTheme = localStorage.getItem('medicalbi-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
+      } catch (_) {}
+      themeToggle.addEventListener('click', () => {
+        applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      /* 3. WCAG 2.2.2 Ambient Motion Pause/Play Toggle (label changes, no aria-pressed) */
+      let motionPaused = false;
+      function syncMotionUI() {
+        if (motionPaused) {
+          html.setAttribute('data-motion', 'paused');
+        } else {
+          html.removeAttribute('data-motion');
+        }
+        iconPause.hidden = motionPaused;
+        iconPlay.hidden = !motionPaused;
+        motionToggle.setAttribute('aria-label', motionPaused ? '恢复背景微动效' : '暂停背景微动效');
+        motionToggle.title = motionPaused ? '恢复背景微动效' : '暂停背景微动效';
+      }
+      motionToggle.addEventListener('click', () => {
+        motionPaused = !motionPaused;
+        syncMotionUI();
+        showToast(motionPaused ? '已暂停背景微动效' : '已恢复背景微动效');
+      });
+
+      /* 4. Native Invoker Commands fallback (feature-detected on HTMLButtonElement.prototype) */
+      if (!('commandForElement' in HTMLButtonElement.prototype)) {
+        guideBtn.addEventListener('click', () => {
+          if (!guideDialog.open) guideDialog.showModal();
+        });
+        guideCloseX.addEventListener('click', () => guideDialog.close());
+        guideCloseOk.addEventListener('click', () => guideDialog.close());
+      }
+
+      /* Safari closedby="any" light-dismiss fallback (pointer geometry, not event.target) */
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutside = (e, dlg) => {
+          const r = dlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        guideDialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e, guideDialog); });
+        guideDialog.addEventListener('pointerup', (e) => {
+          if (pressedOutside && isOutside(e, guideDialog)) guideDialog.close();
+          pressedOutside = false;
+        });
+      }
+
+      guideDialog.addEventListener('close', () => {
+        guideDialog.returnValue = '';
+      });
+
+      /* 5. Copy Share Link (1-click clipboard + legacy fallback) */
+      copyBtn.addEventListener('click', async () => {
+        const shareUrl = window.location.href.startsWith('http')
+          ? window.location.href.split('#')[0]
+          : 'https://000205as.github.io/medical-bi/';
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast('已复制分享链接，可直接发送给好友');
+        } catch (_) {
+          const tmp = document.createElement('textarea');
+          tmp.value = shareUrl;
+          tmp.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          tmp.remove();
+          showToast('已复制分享链接');
+        }
+      });
+
+      /* 6. Fullscreen Presentation Mode + Keyboard Shortcut (F) */
+      function syncFullscreenUI() {
+        const active = document.fullscreenElement === stageShell;
+        iconFsEnter.hidden = active;
+        iconFsExit.hidden = !active;
+        fsLabel.textContent = active ? '退出' : '全屏';
+        fsBtn.setAttribute('aria-label', active ? '退出全屏演示' : '全屏演示报表');
+      }
+
+      async function toggleFullscreen() {
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+          } else if (stageShell.requestFullscreen) {
+            await stageShell.requestFullscreen();
+          } else {
+            showToast('当前浏览器不支持容器全屏，可点击报表右下角全屏图标');
+          }
+        } catch (_) {
+          showToast('请点击报表右下角全屏按钮进入全屏');
+        }
+      }
+
+      fsBtn.addEventListener('click', toggleFullscreen);
+      document.addEventListener('fullscreenchange', syncFullscreenUI);
+      document.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === 'f' && !e.metaKey && !e.ctrlKey && !e.altKey && !guideDialog.open) {
+          const tag = document.activeElement?.tagName;
+          if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+            e.preventDefault();
+            toggleFullscreen();
+          }
+        }
+      });
+
+      /* 7. Scroll-state fallback for top-bar hide/show when scrolling companion notes */
+      if (!CSS.supports('container-type', 'scroll-state')) {
+        let lastY = window.scrollY;
+        window.addEventListener('scroll', () => {
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          const y = Math.max(0, Math.min(window.scrollY, maxScroll));
+          if (y === lastY) return;
+          topBar.classList.toggle('is-hidden', y > lastY && y > topBar.offsetHeight);
+          lastY = y;
+        }, { passive: true });
+      }
+
+      /* 8. Entrance Reveal Observer (plays once; immediate fallback if unsupported) */
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          }
+        }, { threshold: 0.12 });
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('is-visible'));
+      }
+    })();
+  </script>
+</body>
+</html>
